@@ -280,5 +280,15 @@
         <p>&copy; 2026 Eduardo's Bank, N.A. All rights reserved. Investments are not deposits and are not FDIC insured.</p>
       </div>
     </footer>
+    <script>
+  document.getElementById("secure-login-btn").addEventListener("click", () => {
+    const token = window.prompt("Enter your Glia JWT token:");
+
+    if (token && token.trim() !== "") {
+      sessionStorage.setItem("glia_idtoken", token.trim());
+      window.location.href = "index.html";
+    }
+  });
+</script>
   </body>
 </html>
