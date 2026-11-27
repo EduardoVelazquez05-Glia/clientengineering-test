@@ -1,3 +1,13 @@
+// Read idtoken from the URL query parameter and expose it to Glia
+const params = new Proxy(new URLSearchParams(window.location.search), {
+  get: (searchParams, prop) => searchParams.get(prop),
+});
+const idToken = params.idtoken;
+
+if (idToken) {
+  window.getGliaContext = () => ({ idToken });
+}
+
 window.addEventListener('load', () => {
   if (window.sm) {
     sm.getApi({ version: 'v1' })
