@@ -27,6 +27,7 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+
 // 3. Initialize the Glia SDK
 window.addEventListener("load", () => {
   if (window.sm) {
@@ -37,6 +38,21 @@ window.addEventListener("load", () => {
           "%c Glia SDK Ready ",
           "background: #1e40af; color: white; padding: 4px; border-radius: 4px;"
         );
+
+        // Listen for custom authentication commands sent by the operator's applet
+        glia.addEventListener(glia.EVENTS.ENGAGEMENT_START, (engagement) => {
+          engagement.addEventListener(engagement.EVENTS.CUSTOM_COMMAND, (customCommand) => {
+            const props = customCommand && customCommand.properties;
+            if (props && props.type === "GLIA_AUTH_TOKEN" && props.idToken) {
+              // Prevent a reload loop if this token is already stored
+              if (sessionStorage.getItem("glia_idtoken") === props.idToken) return;
+
+              sessionStorage.setItem("glia_idtoken", props.idToken);
+              window.getGliaContext = () => ({ idToken: props.idToken });
+              window.location.reload();
+            }
+          });
+        });
       })
       .catch((err) => {
         console.error("Glia initialization failed:", err);
